@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12332A">
+<title>Varta Vana | Today's stories</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EDF1EA;
+    --surface:#FAFBF8;
+    --ink:#14261D;
+    --muted:#5A6D61;
+    --line:#D6DFD2;
+    --forest:#12332A;
+    --forest-ink:#EAF3EC;
+    --forest-muted:#A9C2B5;
+    --gold:#E4B04A;
+    --gold-ink:#2B1F06;
+    --ring:#1F6F54;
+    --c-ap:#2E7D5A;
+    --c-india:#B8740F;
+    --c-geo:#2F6FA3;
+    --c-tech:#8453A8;
+    --serif:"Newsreader", Georgia, "Times New Roman", serif;
+    --sans:"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0D1914;
+      --surface:#14241D;
+      --ink:#E7F0E9;
+      --muted:#95AB9D;
+      --line:#233830;
+      --forest:#1A4A3B;
+      --forest-ink:#EEF6F0;
+      --forest-muted:#B3CBBE;
+      --ring:#6FD0A5;
+      --c-ap:#5CC595;
+      --c-india:#E5A94B;
+      --c-geo:#6FB1E2;
+      --c-tech:#B98BDA;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  button,select{font:inherit;color:inherit}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--ring);outline-offset:2px;border-radius:8px}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+  /* Top bar */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0 8px}
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+  .brand svg{flex:none}
+  .brand b{font-family:var(--serif);font-size:1.55rem;font-weight:600;letter-spacing:.01em;line-height:1}
+  .brand small{display:block;color:var(--muted);font-size:.78rem;margin-top:3px}
+  .clock{text-align:right;font-size:.85rem;color:var(--muted);line-height:1.35}
+  .clock strong{display:block;color:var(--ink);font-weight:600;font-size:1rem;font-variant-numeric:tabular-nums}
+
+  /* Category bar */
+  .nav{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 0 12px}
+  @supports (background:color-mix(in srgb, red 50%, blue)){
+    .nav{background:color-mix(in srgb, var(--bg) 90%, transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  }
+  .nav-in{display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+  .nav-in::-webkit-scrollbar{display:none}
+  .tab{flex:none;display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);color:var(--ink);padding:9px 16px;border-radius:999px;cursor:pointer;font-weight:500;font-size:.92rem;transition:background .15s,border-color .15s,color .15s}
+  .tab i{width:9px;height:9px;border-radius:50%;background:var(--dot)}
+  .tab:hover{border-color:var(--dot)}
+  .tab[aria-pressed="true"]{background:var(--forest);border-color:var(--forest);color:var(--forest-ink)}
+  .refresh{flex:none;display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--line);padding:9px 14px;border-radius:999px;cursor:pointer;font-weight:600;font-size:.88rem}
+  .refresh:hover{border-color:var(--ring)}
+  .refresh[disabled]{opacity:.6;cursor:progress}
+  .refresh svg{width:16px;height:16px}
+  .refresh.spin svg{animation:spin .9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* Status */
+  .status-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 18px}
+  .status{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;color:var(--muted);font-size:.85rem}
+  .live{display:inline-flex;align-items:center;gap:8px}
+  .live i{width:8px;height:8px;border-radius:50%;background:var(--c-ap);animation:pulse 2.4s ease-out infinite}
+  .live.stale i{background:var(--c-india);animation:none}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(46,125,90,.45)}70%,100%{box-shadow:0 0 0 9px rgba(46,125,90,0)}}
+
+  /* Thumbnails (generated cover art, YouTube style) */
+  .thumb{position:relative;display:block;aspect-ratio:16/9;border-radius:14px;overflow:hidden;color:#fff;text-decoration:none;container-type:inline-size;background:#0A261D}
+  .art{position:absolute;inset:0;
+    background:
+      radial-gradient(120% 90% at var(--gx,85%) var(--gy,0%), rgba(255,255,255,.22), transparent 55%),
+      linear-gradient(var(--ang,135deg), var(--a), var(--b));
+    transition:filter .2s}
+  a.thumb:hover .art{filter:brightness(1.1)}
+  .art[data-cat="ap"]{--a:#1B6B4B;--b:#0A2A20}
+  .art[data-cat="india"]{--a:#A8680C;--b:#3E2506}
+  .art[data-cat="geo"]{--a:#2A6397;--b:#0D2440}
+  .art[data-cat="tech"]{--a:#7A4CA3;--b:#27153F}
+  .art.v1{--ang:200deg;--gx:10%;--gy:100%}
+  .art.v2{--ang:160deg;--gx:100%;--gy:60%}
+  .art.v3{--ang:115deg;--gx:30%;--gy:0%}
+  .ticon{position:absolute;right:3cqw;top:3cqw;width:44cqw;opacity:.2}
+  .ticon svg{display:block;width:100%;height:auto}
+  .tsrc{position:absolute;left:4.5cqw;top:4.5cqw;max-width:62%;background:rgba(0,0,0,.38);padding:.3em .85em;border-radius:999px;font-size:max(10px,3.3cqw);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kw{position:absolute;left:4.5cqw;bottom:5cqw;max-width:74%;display:flex;flex-direction:column;border-left:1.1cqw solid var(--gold);padding-left:3cqw;font-weight:800;font-size:clamp(15px,11.5cqw,52px);line-height:1.02;letter-spacing:-.02em;text-shadow:0 2px 14px rgba(0,0,0,.35)}
+  .kw.s1{font-size:clamp(14px,9.4cqw,44px)}
+  .kw.s2{font-size:clamp(13px,7.4cqw,38px)}
+  .kw span{overflow-wrap:anywhere}
+  .badge{position:absolute;right:3cqw;bottom:3cqw;background:rgba(0,0,0,.74);padding:.18em .6em;border-radius:6px;font-size:max(10px,3.1cqw);font-weight:600}
+
+  /* Hero */
+  .hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:34px;align-items:center;background:var(--forest);color:var(--forest-ink);border-radius:24px;padding:26px}
+  .hero .thumb{border-radius:16px}
+  .chip{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.09);padding:5px 12px;border-radius:999px;font-size:.82rem;font-weight:500}
+  .chip i{width:8px;height:8px;border-radius:50%;background:var(--gold)}
+  .hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(1.5rem,2.9vw,2.2rem);line-height:1.16;letter-spacing:-.01em;margin:14px 0 10px;text-wrap:pretty}
+  .hero h1 a{text-decoration:none}
+  .hero h1 a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+  .hero .meta{color:var(--forest-muted);font-size:.9rem}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+  .btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);padding:9px 16px;border-radius:12px;cursor:pointer;font-weight:600;font-size:.88rem;transition:transform .12s,border-color .15s,background .15s}
+  .btn:hover{border-color:var(--ring)}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+  .btn.primary:hover{background:#EBBC5E}
+  .hero .btn.ghost{background:transparent;border-color:rgba(255,255,255,.28);color:var(--forest-ink)}
+  .hero .btn.ghost:hover{border-color:var(--gold)}
+  .hero :focus-visible{outline-color:var(--gold)}
+  .hooks{margin-top:14px;border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.08);font-size:.9rem}
+  .hooks p{margin:0 0 8px}
+  .hooks p:last-child{margin:0}
+
+  /* Prompt settings */
+  .settings{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 18px;margin:18px 0 6px;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+  .settings h2{flex:1 1 100%;margin:0;font-size:.95rem;font-weight:600}
+  .settings p{flex:1 1 100%;margin:-8px 0 0;color:var(--muted);font-size:.85rem}
+  .field{display:flex;flex-direction:column;gap:6px;min-width:150px;flex:1 1 150px}
+  .field label{font-size:.8rem;color:var(--muted);font-weight:500}
+  .field select{appearance:none;-webkit-appearance:none;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%237A8F82' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center;border:1px solid var(--line);border-radius:10px;padding:10px 38px 10px 14px;font-size:.92rem;cursor:pointer}
+
+  /* Video-style grid */
+  .list-head{display:flex;align-items:baseline;justify-content:space-between;margin:34px 0 14px}
+  .list-head h2{font-family:var(--serif);font-size:1.5rem;font-weight:600;margin:0}
+  .list-head span{color:var(--muted);font-size:.85rem}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 22px}
+  .vcard{min-width:0}
+  .vmeta{display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;margin-top:12px}
+  .avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:.78rem;font-weight:700;background:var(--av,#2E7D5A)}
+  .vcard h3{margin:0;font-size:1rem;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .vcard h3 a{text-decoration:none}
+  .vcard h3 a:hover{text-decoration:underline;text-underline-offset:3px}
+  .vsrc{color:var(--muted);font-size:.84rem;margin-top:4px}
+  .vactions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .vcard .btn{padding:6px 12px;font-size:.8rem;border-radius:10px}
+  .vcard .hooks{background:var(--surface);border:1px solid var(--line);grid-column:1 / -1}
+
+  /* States */
+  .state{padding:22px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+  .state h3{margin:0 0 6px;font-size:1.05rem}
+  .state p{margin:0;color:var(--muted);max-width:60ch}
+  .skel{background:linear-gradient(90deg,var(--line),var(--surface),var(--line));background-size:220% 100%;animation:shimmer 1.4s linear infinite;border-radius:10px}
+  @keyframes shimmer{to{background-position:-220% 0}}
+  .skel-hero{height:300px;border-radius:24px}
+  .skel-img{aspect-ratio:16/9;border-radius:14px}
+  .skel-line{height:14px;margin-top:12px;width:85%}
+
+  /* Toast */
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:12px;font-size:.9rem;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:calc(100% - 32px)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  footer{padding:30px 0 44px;color:var(--muted);font-size:.82rem}
+
+  @media (max-width:900px){
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .hero{grid-template-columns:1fr;gap:20px}
+  }
+  @media (max-width:640px){
+    .wrap{padding:0 16px}
+    .top{align-items:flex-start}
+    .nav{position:static}
+    .nav-in{flex-wrap:wrap;overflow:visible}
+    .hero{padding:16px 16px 22px;border-radius:20px}
+    .grid{grid-template-columns:1fr;gap:26px}
+    .clock strong{font-size:.92rem}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="./" aria-label="Varta Vana home">
+      <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true">
+        <rect width="38" height="38" rx="11" fill="#12332A"/>
+        <path d="M10 27C10 16 16 10 28 10c0 12-6 18-16 18-1.4 0-2-.4-2-1z" fill="#E4B04A"/>
+        <path d="M11 27c4-6 8-10 13-14" stroke="#12332A" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+      </svg>
+      <span><b>Varta Vana</b><small>Today's stories for your Reels</small></span>
+    </a>
+    <div class="clock" aria-live="off">
+      <strong id="clockTime"></strong>
+      <span id="clockDate"></span>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <div class="wrap">
+    <div class="nav-in" id="tabs" role="group" aria-label="Story categories"></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="status-row">
+    <div class="status" aria-live="polite">
+      <span class="live" id="live"><i></i><span id="statusTime">Loading stories</span></span>
+      <span id="statusSrc"></span>
+    </div>
+    <div id="refreshSlot"></div>
+  </div>
+
+  <section id="hero" aria-label="Top story"></section>
+
+  <section class="settings" aria-labelledby="setTitle">
+    <h2 id="setTitle">Prompt settings</h2>
+    <p>These choices are added to the prompt when you copy it for Claude.</p>
+    <div class="field"><label for="setLen">Reel length</label><select id="setLen"></select></div>
+    <div class="field"><label for="setStyle">Style</label><select id="setStyle"></select></div>
+    <div class="field"><label for="setLang">Language</label><select id="setLang"></select></div>
+  </section>
+
+  <div class="list-head"><h2>More stories</h2><span id="count"></span></div>
+  <section class="grid" id="list" aria-label="More stories"></section>
+</main>
+
+<div class="wrap"><footer>Stories come from Google News. Thumbnails are generated covers, not article photos. Always check the original source before you post a Reel.</footer></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var CATS = {
+    ap:    { label: "Andhra politics", q: "Andhra Pradesh politics", dot: "var(--c-ap)" },
+    india: { label: "India politics",  q: "India politics",          dot: "var(--c-india)" },
+    geo:   { label: "Geopolitics",     q: "geopolitics",             dot: "var(--c-geo)" },
+    tech:  { label: "Tech and AI",     q: "AI technology",           dot: "var(--c-tech)" }
+  };
+  var ICONS = {
+    ap:    '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 58C20 44 14 36 14 26a18 18 0 0 1 36 0c0 10-6 18-18 32z"/><circle cx="32" cy="26" r="7"/></svg>',
+    india: '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 54h44M14 54V30M26 54V30M38 54V30M50 54V30M8 30h48M12 30c2-12 10-18 20-18s18 6 20 18"/><path d="M32 12V5"/></svg>',
+    geo:   '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="24"/><path d="M8 32h48M32 8c-9 7-9 41 0 48M32 8c9 7 9 41 0 48"/></svg>',
+    tech:  '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="32" height="32" rx="5"/><rect x="25" y="25" width="14" height="14" rx="2"/><path d="M24 8v8M32 8v8M40 8v8M24 48v8M32 48v8M40 48v8M8 24h8M8 32h8M8 40h8M48 24h8M48 32h8M48 40h8"/></svg>'
+  };
+  var AVATARS = ["#2E7D5A", "#B8740F", "#2F6FA3", "#8453A8", "#B24A5A", "#4F6D7A"];
+  var STOP = { The:1, A:1, An:1, In:1, On:1, As:1, For:1, To:1, Of:1, And:1, With:1, After:1, Over:1, At:1, By:1,
+               From:1, How:1, Why:1, What:1, Is:1, Are:1, Will:1, Its:1, His:1, Her:1, New:1, Says:1, Amid:1 };
+  var REFRESH_MS = 15 * 60 * 1000;
+  var current = "ap";
+  var busy = false;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var tabsEl = $("tabs"), heroEl = $("hero"), listEl = $("list"), countEl = $("count");
+  var timeEl = $("statusTime"), srcEl = $("statusSrc"), liveEl = $("live"), toastEl = $("toast");
+
+  /* ---------- Clock (IST, updates itself) ---------- */
+  function tick(){
+    var now = new Date();
+    $("clockTime").textContent = now.toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit" }) + " IST";
+    $("clockDate").textContent = now.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  }
+  tick(); setInterval(tick, 1000);
+
+  /* ---------- Prompt settings ---------- */
+  var OPTIONS = {
+    len:   ["30", "45", "60"],
+    style: ["Explainer", "Hard-hitting", "Witty"],
+    lang:  ["Telugu in English letters", "Telugu script", "English"]
+  };
+  var LABELS = { len: function(v){ return v + " seconds"; } };
+  var settings = { len: "45", style: "Explainer", lang: "Telugu in English letters" };
+  try {
+    var saved = JSON.parse(localStorage.getItem("vv_settings") || "null");
+    if (saved) Object.keys(settings).forEach(function(k){ if (OPTIONS[k].indexOf(saved[k]) > -1) settings[k] = saved[k]; });
+  } catch(e){}
+
+  [["len", "setLen"], ["style", "setStyle"], ["lang", "setLang"]].forEach(function(p){
+    var sel = $(p[1]);
+    OPTIONS[p[0]].forEach(function(v){
+      var o = document.createElement("option");
+      o.value = v; o.textContent = LABELS[p[0]] ? LABELS[p[0]](v) : v;
+      if (settings[p[0]] === v) o.selected = true;
+      sel.appendChild(o);
+    });
+    sel.addEventListener("change", function(){
+      settings[p[0]] = sel.value;
+      try { localStorage.setItem("vv_settings", JSON.stringify(settings)); } catch(e){}
+    });
+  });
+
+  function claudePrompt(title, source){
+    return "Write a " + settings.len + "-second Instagram Reel script for my account VARTA VANA. " +
+      "Language: " + settings.lang + ". Style: " + settings.style + ". " +
+      "Topic: \"" + title + "\"" + (source ? " (reported by " + source + ")" : "") + ". " +
+      "Structure: a hook in the first 3 seconds, short context, 3 key points, and a closing question that gets comments. " +
+      "For political topics stay balanced and fact-based, and cover what each side says. " +
+      "Search for the latest facts before you write.";
+  }
+
+  function hooksFor(title){
+    return [
+      "Question: \"" + title + ". Idi mana ki enduku important?\"",
+      "Curiosity: \"Ee vishayam gurinchi evaru chepparu, kani meeru telusukovali.\"",
+      "Stakes: \"Idi mee jebu meeda, mee future meeda ela effect chestundi?\""
+    ];
+  }
+
+  /* ---------- News sources ---------- */
+  function rssUrl(q){
+    return "https://news.google.com/rss/search?q=" + encodeURIComponent(q + " when:3d") + "&hl=en-IN&gl=IN&ceid=IN:en";
+  }
+  function parseXml(text){
+    var doc = new DOMParser().parseFromString(text, "text/xml");
+    var nodes = doc.querySelectorAll("item");
+    if (!nodes.length) throw new Error("No items in feed");
+    return Array.prototype.map.call(nodes, function(n){
+      function g(t){ var e = n.querySelector(t); return e ? e.textContent : ""; }
+      var d = g("pubDate");
+      return { title: g("title"), link: g("link"), ts: d ? Date.parse(d) : NaN };
+    });
+  }
+  function viaRss2json(rss){
+    return fetch("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(rss))
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if (!d || d.status !== "ok" || !d.items || !d.items.length) throw new Error("rss2json failed");
+        return d.items.map(function(i){
+          return { title: i.title, link: i.link, ts: i.pubDate ? Date.parse(i.pubDate.replace(" ", "T") + "Z") : NaN };
+        });
+      });
+  }
+  function viaProxy(base){
+    return function(rss){
+      return fetch(base + encodeURIComponent(rss))
+        .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+        .then(parseXml);
+    };
+  }
+  var SOURCES = [viaRss2json, viaProxy("https://api.allorigins.win/raw?url="), viaProxy("https://corsproxy.io/?")];
+
+  function fetchFeed(q){
+    var rss = rssUrl(q), chain = Promise.reject(new Error("start"));
+    SOURCES.forEach(function(src){ chain = chain.catch(function(){ return src(rss); }); });
+    return chain;
+  }
+  function fromServer(cat){
+    return fetch("news.json?t=" + Date.now())
+      .then(function(r){ if (!r.ok) throw new Error("no news.json"); return r.json(); })
+      .then(function(d){
+        var list = d && d.categories && d.categories[cat];
+        if (!list || !list.length) throw new Error("empty category");
+        return { items: list, server: d.generated_at };
+      });
+  }
+  function getNews(cat){
+    return fromServer(cat).catch(function(){
+      return fetchFeed(CATS[cat].q).then(function(all){ return { items: all, server: null }; });
+    });
+  }
+
+  /* ---------- Helpers ---------- */
+  function timeAgo(ts){
+    if (!ts || isNaN(ts)) return "Earlier";
+    var m = Math.round((Date.now() - ts) / 60000);
+    if (m < 1) return "Just now";
+    if (m < 60) return m + " min ago";
+    var h = Math.round(m / 60);
+    if (h < 24) return h + " hr ago";
+    var d = Math.round(h / 24);
+    return d + (d === 1 ? " day ago" : " days ago");
+  }
+  function splitTitle(t){
+    var i = (t || "").lastIndexOf(" - ");
+    return i > 0 ? { title: t.slice(0, i), source: t.slice(i + 3) } : { title: t || "", source: "" };
+  }
+  function hash(s){
+    var h = 5381;
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return Math.abs(h);
+  }
+  // Pick the names and key terms from a headline for the big cover text.
+  function keywords(title){
+    var words = title.replace(/[‘’“”"':;,.?!()]/g, " ").split(/\s+/).filter(Boolean);
+    var seen = {}, caps = [];
+    words.forEach(function(w){
+      if (/^[A-Z][A-Za-z]{1,15}(-[A-Za-z]+)?$/.test(w)){
+        w = w.split("-")[0];
+        if (!STOP[w] && !seen[w.toLowerCase()]){ seen[w.toLowerCase()] = 1; caps.push(w); }
+      }
+    });
+    var out = caps.slice(0, 3);
+    if (out.length < 2){
+      // Few names in the headline: fill with its longest content words, kept in reading order.
+      var have = {}; out.forEach(function(w){ have[w.toLowerCase()] = 1; });
+      var pool = words.filter(function(w){
+        return w.length > 3 && w.length < 14 && !STOP[w] && !have[w.toLowerCase()];
+      });
+      var need = 3 - out.length;
+      var top = pool.slice().sort(function(a, b){ return b.length - a.length; }).slice(0, need);
+      var extra = pool.filter(function(w){ return top.indexOf(w) > -1; }).map(function(w){
+        return w.charAt(0).toUpperCase() + w.slice(1);
+      });
+      out = out.concat(extra);
+    }
+    return out.length ? out : [title.slice(0, 14)];
+  }
+  function initials(src){
+    var parts = (src || "News").split(/\s+/).filter(Boolean);
+    return (parts[0].charAt(0) + (parts[1] ? parts[1].charAt(0) : "")).toUpperCase();
+  }
+  function el(tag, cls, text){
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  var toastTimer;
+  function toast(msg){
+    toastEl.textContent = msg; toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 2200);
+  }
+  function copyText(text){
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(text).then(function(){ toast("Prompt copied. Paste it into Claude."); },
+        function(){ window.prompt("Copy this prompt:", text); });
+    }
+    window.prompt("Copy this prompt:", text);
+    return Promise.resolve();
+  }
+  function hookToggle(btn, host, title){
+    var box = null;
+    btn.setAttribute("aria-expanded", "false");
+    btn.addEventListener("click", function(){
+      if (box){ box.remove(); box = null; btn.textContent = "Show hook ideas"; btn.setAttribute("aria-expanded", "false"); return; }
+      box = el("div", "hooks");
+      hooksFor(title).forEach(function(t){ box.appendChild(el("p", null, t)); });
+      host.appendChild(box);
+      btn.textContent = "Hide hook ideas"; btn.setAttribute("aria-expanded", "true");
+    });
+  }
+
+  /* ---------- Thumbnail (generated cover) ---------- */
+  function makeThumb(it, p, tag){
+    var a = el(tag || "a", "thumb");
+    if (!tag){
+      a.href = it.link; a.target = "_blank"; a.rel = "noopener noreferrer";
+      a.tabIndex = -1; a.setAttribute("aria-hidden", "true");
+    }
+    var art = el("div", "art v" + (hash(p.title) % 4));
+    art.setAttribute("data-cat", current);
+    a.appendChild(art);
+
+    var icon = el("div", "ticon"); icon.innerHTML = ICONS[current]; a.appendChild(icon);
+    if (p.source) a.appendChild(el("div", "tsrc", p.source));
+
+    var words = keywords(p.title);
+    var longest = words.reduce(function(m, w){ return Math.max(m, w.length); }, 0);
+    var kw = el("div", "kw" + (longest >= 12 ? " s2" : longest >= 9 ? " s1" : ""));
+    words.forEach(function(w){ kw.appendChild(el("span", null, w)); });
+    a.appendChild(kw);
+
+    a.appendChild(el("span", "badge", timeAgo(it.ts)));
+    return a;
+  }
+
+  /* ---------- Rendering ---------- */
+  function showSkeleton(){
+    heroEl.textContent = ""; listEl.textContent = ""; countEl.textContent = "";
+    heroEl.appendChild(el("div", "skel skel-hero"));
+    for (var i = 0; i < 6; i++){
+      var c = el("div");
+      c.appendChild(el("div", "skel skel-img"));
+      c.appendChild(el("div", "skel skel-line"));
+      c.appendChild(el("div", "skel skel-line"));
+      listEl.appendChild(c);
+    }
+  }
+
+  function renderHero(it){
+    heroEl.textContent = "";
+    var p = splitTitle(it.title);
+    var card = el("article", "hero");
+    card.appendChild(makeThumb(it, p));
+
+    var side = el("div", "hero-side");
+    var chip = el("span", "chip"); chip.appendChild(el("i"));
+    chip.appendChild(document.createTextNode(CATS[current].label + " top story"));
+    side.appendChild(chip);
+
+    var h = el("h1"); var a = el("a", null, p.title);
+    a.href = it.link; a.target = "_blank"; a.rel = "noopener noreferrer";
+    h.appendChild(a); side.appendChild(h);
+    side.appendChild(el("div", "meta", [p.source, timeAgo(it.ts)].filter(Boolean).join(", ")));
+
+    var acts = el("div", "hero-actions");
+    var copy = el("button", "btn primary", "Copy Claude prompt");
+    var hook = el("button", "btn ghost", "Show hook ideas");
+    copy.type = hook.type = "button";
+    copy.addEventListener("click", function(){ copyText(claudePrompt(p.title, p.source)); });
+    acts.appendChild(copy); acts.appendChild(hook);
+    side.appendChild(acts);
+    hookToggle(hook, side, p.title);
+
+    card.appendChild(side);
+    heroEl.appendChild(card);
+  }
+
+  function renderList(items){
+    listEl.textContent = "";
+    countEl.textContent = items.length ? items.length + (items.length === 1 ? " story" : " stories") : "";
+    items.forEach(function(it){
+      var p = splitTitle(it.title);
+      var card = el("article", "vcard");
+      card.appendChild(makeThumb(it, p));
+
+      var meta = el("div", "vmeta");
+      var av = el("div", "avatar", initials(p.source));
+      av.style.setProperty("--av", AVATARS[hash(p.source || "x") % AVATARS.length]);
+      av.setAttribute("aria-hidden", "true");
+      meta.appendChild(av);
+
+      var body = el("div");
+      var h = el("h3"); var a = el("a", null, p.title);
+      a.href = it.link; a.target = "_blank"; a.rel = "noopener noreferrer";
+      h.appendChild(a); body.appendChild(h);
+      body.appendChild(el("div", "vsrc", [p.source, timeAgo(it.ts)].filter(Boolean).join(", ")));
+
+      var acts = el("div", "vactions");
+      var copy = el("button", "btn", "Copy Claude prompt");
+      var hook = el("button", "btn", "Show hook ideas");
+      copy.type = hook.type = "button";
+      copy.addEventListener("click", function(){ copyText(claudePrompt(p.title, p.source)); });
+      acts.appendChild(copy); acts.appendChild(hook);
+      body.appendChild(acts);
+      meta.appendChild(body);
+      card.appendChild(meta);
+      hookToggle(hook, meta, p.title);
+
+      listEl.appendChild(card);
+    });
+  }
+
+  function renderAll(items){
+    items = items.filter(function(i){ return i && i.title && i.link; });
+    if (!items.length){ renderError("No stories right now", "Press Refresh to try again in a moment."); return; }
+    renderHero(items[0]);
+    renderList(items.slice(1, 16));
+  }
+
+  function renderError(title, text){
+    heroEl.textContent = ""; listEl.textContent = ""; countEl.textContent = "";
+    var s = el("div", "state"); s.appendChild(el("h3", null, title)); s.appendChild(el("p", null, text));
+    heroEl.appendChild(s);
+  }
+
+  function setStatus(mainText, srcText, stale){
+    timeEl.textContent = mainText; srcEl.textContent = srcText || "";
+    liveEl.classList.toggle("stale", !!stale);
+  }
+  function istTime(d){
+    return d.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) + " IST";
+  }
+
+  /* ---------- Loading ---------- */
+  var refreshBtn;
+  function setBusy(b){
+    busy = b;
+    if (!refreshBtn) return;
+    refreshBtn.disabled = b; refreshBtn.classList.toggle("spin", b);
+  }
+
+  function load(cat, opts){
+    opts = opts || {};
+    var key = "vv_" + cat;
+    if (!opts.quiet) showSkeleton();
+    setStatus("Loading stories", "", false);
+    setBusy(true);
+    getNews(cat).then(function(res){
+      if (cat !== current) return;
+      var items = res.items.slice(0, 16);
+      try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), items: items })); } catch(e){}
+      renderAll(items);
+      if (res.server) setStatus("Updated " + istTime(new Date(res.server)), "Source: server job", false);
+      else setStatus("Updated " + istTime(new Date()), "Source: live fetch", false);
+    }).catch(function(){
+      if (cat !== current) return;
+      var cached = null;
+      try { cached = JSON.parse(localStorage.getItem(key) || "null"); } catch(e){}
+      if (cached && cached.items && cached.items.length){
+        renderAll(cached.items);
+        setStatus("Showing saved stories from " + istTime(new Date(cached.t)), "Couldn't refresh. Press Refresh to retry.", true);
+      } else {
+        renderError("Couldn't load stories",
+          "Check your internet connection and press Refresh. If you opened this file inside a chat preview, open it in a normal browser tab or host it online first.");
+        setStatus("Not updated", "", true);
+      }
+    }).then(function(){ setBusy(false); });
+  }
+
+  /* ---------- Tabs ---------- */
+  Object.keys(CATS).forEach(function(k){
+    var b = el("button", "tab"); b.type = "button";
+    b.style.setProperty("--dot", CATS[k].dot);
+    b.appendChild(el("i")); b.appendChild(document.createTextNode(CATS[k].label));
+    b.setAttribute("aria-pressed", k === current ? "true" : "false");
+    b.dataset.cat = k;
+    b.addEventListener("click", function(){
+      if (k === current) return;
+      current = k;
+      Array.prototype.forEach.call(tabsEl.querySelectorAll(".tab"), function(x){
+        x.setAttribute("aria-pressed", x.dataset.cat === k ? "true" : "false");
+      });
+      load(k);
+    });
+    tabsEl.appendChild(b);
+  });
+
+  refreshBtn = el("button", "refresh"); refreshBtn.type = "button";
+  refreshBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Refresh</span>';
+  refreshBtn.addEventListener("click", function(){ if (!busy) load(current); });
+  $("refreshSlot").appendChild(refreshBtn);
+
+  load(current);
+  setInterval(function(){ if (!busy) load(current, { quiet: true }); }, REFRESH_MS);
+})();
+</script>
+</body>
+</html>
