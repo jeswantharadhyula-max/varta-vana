@@ -16,6 +16,7 @@ CATS = {
     "ap": "Andhra Pradesh politics",
     "india": "India politics",
     "geo": "geopolitics",
+    "world": "world news",
     "tech": "AI technology",
     "fact": "fact check viral claim India",
 }

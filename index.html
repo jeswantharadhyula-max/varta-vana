@@ -25,6 +25,7 @@
     --c-india:#B8740F;
     --c-geo:#2F6FA3;
     --c-tech:#8453A8;
+    --c-world:#1F7A85;
     --c-fact:#B24A5A;
     --serif:"Newsreader", Georgia, "Times New Roman", serif;
     --sans:"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -45,6 +46,7 @@
       --c-india:#E5A94B;
       --c-geo:#6FB1E2;
       --c-tech:#B98BDA;
+      --c-world:#5EC3CF;
       --c-fact:#E8798A;
     }
   }
@@ -75,6 +77,7 @@
   .tab{flex:none;display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);color:var(--ink);padding:9px 16px;border-radius:999px;cursor:pointer;font-weight:500;font-size:.92rem;transition:background .15s,border-color .15s,color .15s}
   .tab i{width:9px;height:9px;border-radius:50%;background:var(--dot)}
   .tab:hover{border-color:var(--dot)}
+  .tab:not([data-cat]){--dot:var(--gold)}
   .tab[aria-pressed="true"]{background:var(--forest);border-color:var(--forest);color:var(--forest-ink)}
   .refresh{flex:none;display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--line);padding:9px 14px;border-radius:999px;cursor:pointer;font-weight:600;font-size:.88rem}
   .refresh:hover{border-color:var(--ring)}
@@ -161,6 +164,7 @@
   .vcard .btn{padding:6px 12px;font-size:.8rem;border-radius:10px}
   .vcard .hooks{background:var(--surface);border:1px solid var(--line);grid-column:1 / -1}
 
+  .art[data-cat="world"]{--a:#1F7A85;--b:#082A30}
   .art[data-cat="fact"]{--a:#9C3548;--b:#35101A}
 
   /* Trending and schedule */
@@ -199,8 +203,6 @@
   @media (max-width:640px){
     .wrap{padding:0 16px}
     .top{align-items:flex-start}
-    .nav{position:static}
-    .nav-in{flex-wrap:wrap;overflow:visible}
     .hero{padding:16px 16px 22px;border-radius:20px}
     .grid{grid-template-columns:1fr;gap:26px}
     .clock strong{font-size:.92rem}
@@ -243,13 +245,14 @@
     <div id="refreshSlot"></div>
   </div>
 
-  <section aria-labelledby="trendTitle">
+  <section id="vTrend" aria-labelledby="trendTitle">
     <div class="list-head" style="margin-top:0"><h2 id="trendTitle">🔥 Trending now</h2></div>
     <div class="trend" id="trend"><div class="state"><p>Loading trending stories</p></div></div>
     <p class="note">🔥 rating is an estimate from how new a story is and how many publishers in this feed cover it. It is not official trending data.</p>
   </section>
 
-  <div class="list-head"><h2>Top story</h2></div>
+  <div id="vNews" hidden>
+  <div class="list-head" style="margin-top:0"><h2>Top story</h2></div>
   <section id="hero" aria-label="Top story"></section>
   <p class="note" id="factNote" hidden>These are headlines about viral claims. They are not verdicts by Varta Vana. Open the source and check the evidence before you post.</p>
 
@@ -263,10 +266,13 @@
 
   <div class="list-head"><h2>More stories</h2><span id="count"></span></div>
   <section class="grid" id="list" aria-label="More stories"></section>
+  </div>
 
-  <div class="list-head"><h2>📅 Posting schedule</h2><span>Starting plan, IST</span></div>
+  <div id="vSched" hidden>
+  <div class="list-head" style="margin-top:0"><h2>📅 Posting schedule</h2><span>Starting plan, IST</span></div>
   <ul class="sched" id="sched"></ul>
   <p class="note">After 2 weeks, check Instagram Insights and change the times to when your followers are active.</p>
+  </div>
 </main>
 
 <div class="wrap"><footer>Stories come from Google News. Thumbnails are generated covers, not article photos. Always check the original source before you post a Reel.</footer></div>
@@ -280,6 +286,7 @@
     ap:    { label: "Andhra politics", q: "Andhra Pradesh politics", dot: "var(--c-ap)" },
     india: { label: "India politics",  q: "India politics",          dot: "var(--c-india)" },
     geo:   { label: "Geopolitics",     q: "geopolitics",             dot: "var(--c-geo)" },
+    world: { label: "World news",      q: "world news",              dot: "var(--c-world)" },
     tech:  { label: "Tech and AI",     q: "AI technology",           dot: "var(--c-tech)" },
     fact:  { label: "Conspiracy or fact?", q: "fact check viral claim India", dot: "var(--c-fact)" }
   };
@@ -290,6 +297,7 @@
     tech:  '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="32" height="32" rx="5"/><rect x="25" y="25" width="14" height="14" rx="2"/><path d="M24 8v8M32 8v8M40 8v8M24 48v8M32 48v8M40 48v8M8 24h8M8 32h8M8 40h8M48 24h8M48 32h8M48 40h8"/></svg>'
   };
   ICONS.fact = '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"><circle cx="27" cy="27" r="18"/><path d="M40 40l16 16M21 22c1-8 13-8 12 0 0 4-6 4-6 9M27 37v1"/></svg>';
+  ICONS.world = ICONS.geo;
   var AVATARS = ["#2E7D5A", "#B8740F", "#2F6FA3", "#8453A8", "#B24A5A", "#4F6D7A"];
   var STOP = { The:1, A:1, An:1, In:1, On:1, As:1, For:1, To:1, Of:1, And:1, With:1, After:1, Over:1, At:1, By:1,
                From:1, How:1, Why:1, What:1, Is:1, Are:1, Will:1, Its:1, His:1, Her:1, New:1, Says:1, Amid:1 };
@@ -695,7 +703,7 @@
     }).sort(function(a, b){ return b.fires - a.fires || b.count - a.count || (b.it.ts || 0) - (a.it.ts || 0); });
   }
   function loadTrending(){
-    var keys = ["ap", "india", "geo", "tech"];
+    var keys = ["ap", "india", "geo", "world", "tech"];
     Promise.all(keys.map(function(k){
       return getNews(k).then(function(res){ return rank(res.items.filter(function(i){ return i.title && i.link; }))[0]; })
         .catch(function(){ return null; });
@@ -732,23 +740,39 @@
   });
 
   /* ---------- Tabs ---------- */
+  function showView(view, btn){
+    $("vTrend").hidden = view !== "trend";
+    $("vNews").hidden = view !== "news";
+    $("vSched").hidden = view !== "sched";
+    document.querySelector(".status-row").hidden = view === "sched";
+    Array.prototype.forEach.call(tabsEl.querySelectorAll(".tab"), function(x){
+      x.setAttribute("aria-pressed", x === btn ? "true" : "false");
+    });
+    window.scrollTo(0, 0);
+  }
+  function viewTab(view, label){
+    var b = el("button", "tab", label); b.type = "button";
+    b.setAttribute("aria-pressed", view === "trend" ? "true" : "false");
+    b.addEventListener("click", function(){ showView(view, b); });
+    tabsEl.appendChild(b);
+  }
+  viewTab("trend", "🔥 Trending");
   Object.keys(CATS).forEach(function(k){
     var b = el("button", "tab"); b.type = "button";
     b.style.setProperty("--dot", CATS[k].dot);
     b.appendChild(el("i")); b.appendChild(document.createTextNode(CATS[k].label));
-    b.setAttribute("aria-pressed", k === current ? "true" : "false");
+    b.setAttribute("aria-pressed", "false");
     b.dataset.cat = k;
     b.addEventListener("click", function(){
+      showView("news", b);
       if (k === current) return;
       current = k;
-      Array.prototype.forEach.call(tabsEl.querySelectorAll(".tab"), function(x){
-        x.setAttribute("aria-pressed", x.dataset.cat === k ? "true" : "false");
-      });
       $("factNote").hidden = k !== "fact";
       load(k);
     });
     tabsEl.appendChild(b);
   });
+  viewTab("sched", "📅 Schedule");
 
   refreshBtn = el("button", "refresh"); refreshBtn.type = "button";
   refreshBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Refresh</span>';
