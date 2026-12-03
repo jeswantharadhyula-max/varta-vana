@@ -25,6 +25,7 @@
     --c-india:#B8740F;
     --c-geo:#2F6FA3;
     --c-tech:#8453A8;
+    --c-fact:#B24A5A;
     --serif:"Newsreader", Georgia, "Times New Roman", serif;
     --sans:"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --radius:16px;
@@ -44,6 +45,7 @@
       --c-india:#E5A94B;
       --c-geo:#6FB1E2;
       --c-tech:#B98BDA;
+      --c-fact:#E8798A;
     }
   }
   *{box-sizing:border-box}
@@ -159,6 +161,21 @@
   .vcard .btn{padding:6px 12px;font-size:.8rem;border-radius:10px}
   .vcard .hooks{background:var(--surface);border:1px solid var(--line);grid-column:1 / -1}
 
+  .art[data-cat="fact"]{--a:#9C3548;--b:#35101A}
+
+  /* Trending and schedule */
+  .trend{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+  .tcard{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--dot);border-radius:var(--radius);padding:14px 16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+  .tcard small{color:var(--muted);font-weight:600}
+  .tcard a{font-weight:600;line-height:1.35;text-decoration:none}
+  .tcard a:hover{text-decoration:underline}
+  .tcard .btn{margin-top:auto;padding:6px 12px;font-size:.8rem}
+  .note{color:var(--muted);font-size:.85rem;margin:10px 0 0}
+  .sched{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+  .sched li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;padding:11px 16px;border-top:1px solid var(--line)}
+  .sched li:first-child{border-top:0}
+  .sched li.today{background:var(--gold);color:var(--gold-ink);font-weight:700}
+
   /* States */
   .state{padding:22px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
   .state h3{margin:0 0 6px;font-size:1.05rem}
@@ -226,7 +243,15 @@
     <div id="refreshSlot"></div>
   </div>
 
+  <section aria-labelledby="trendTitle">
+    <div class="list-head" style="margin-top:0"><h2 id="trendTitle">🔥 Trending now</h2></div>
+    <div class="trend" id="trend"><div class="state"><p>Loading trending stories</p></div></div>
+    <p class="note">🔥 rating is an estimate from how new a story is and how many publishers in this feed cover it. It is not official trending data.</p>
+  </section>
+
+  <div class="list-head"><h2>Top story</h2></div>
   <section id="hero" aria-label="Top story"></section>
+  <p class="note" id="factNote" hidden>These are headlines about viral claims. They are not verdicts by Varta Vana. Open the source and check the evidence before you post.</p>
 
   <section class="settings" aria-labelledby="setTitle">
     <h2 id="setTitle">Prompt settings</h2>
@@ -238,6 +263,10 @@
 
   <div class="list-head"><h2>More stories</h2><span id="count"></span></div>
   <section class="grid" id="list" aria-label="More stories"></section>
+
+  <div class="list-head"><h2>📅 Posting schedule</h2><span>Starting plan, IST</span></div>
+  <ul class="sched" id="sched"></ul>
+  <p class="note">After 2 weeks, check Instagram Insights and change the times to when your followers are active.</p>
 </main>
 
 <div class="wrap"><footer>Stories come from Google News. Thumbnails are generated covers, not article photos. Always check the original source before you post a Reel.</footer></div>
@@ -251,7 +280,8 @@
     ap:    { label: "Andhra politics", q: "Andhra Pradesh politics", dot: "var(--c-ap)" },
     india: { label: "India politics",  q: "India politics",          dot: "var(--c-india)" },
     geo:   { label: "Geopolitics",     q: "geopolitics",             dot: "var(--c-geo)" },
-    tech:  { label: "Tech and AI",     q: "AI technology",           dot: "var(--c-tech)" }
+    tech:  { label: "Tech and AI",     q: "AI technology",           dot: "var(--c-tech)" },
+    fact:  { label: "Conspiracy or fact?", q: "fact check viral claim India", dot: "var(--c-fact)" }
   };
   var ICONS = {
     ap:    '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 58C20 44 14 36 14 26a18 18 0 0 1 36 0c0 10-6 18-18 32z"/><circle cx="32" cy="26" r="7"/></svg>',
@@ -259,6 +289,7 @@
     geo:   '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="24"/><path d="M8 32h48M32 8c-9 7-9 41 0 48M32 8c9 7 9 41 0 48"/></svg>',
     tech:  '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="32" height="32" rx="5"/><rect x="25" y="25" width="14" height="14" rx="2"/><path d="M24 8v8M32 8v8M40 8v8M24 48v8M32 48v8M40 48v8M8 24h8M8 32h8M8 40h8M48 24h8M48 32h8M48 40h8"/></svg>'
   };
+  ICONS.fact = '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"><circle cx="27" cy="27" r="18"/><path d="M40 40l16 16M21 22c1-8 13-8 12 0 0 4-6 4-6 9M27 37v1"/></svg>';
   var AVATARS = ["#2E7D5A", "#B8740F", "#2F6FA3", "#8453A8", "#B24A5A", "#4F6D7A"];
   var STOP = { The:1, A:1, An:1, In:1, On:1, As:1, For:1, To:1, Of:1, And:1, With:1, After:1, Over:1, At:1, By:1,
                From:1, How:1, Why:1, What:1, Is:1, Are:1, Will:1, Its:1, His:1, Her:1, New:1, Says:1, Amid:1 };
@@ -305,7 +336,13 @@
     });
   });
 
-  function claudePrompt(title, source){
+  function claudePrompt(title, source, cat){
+    if ((cat || current) === "fact"){
+      return "Write a " + settings.len + "-second Instagram Reel script for my account VARTA VANA, series 'Conspiracy or Fact?'. " +
+        "Language: " + settings.lang + ". Style: " + settings.style + ". Headline: \"" + title + "\"" + (source ? " (from " + source + ")" : "") + ". " +
+        "Structure: hook, the claim, the evidence for and against, then a verdict: True, False or Not yet known. " +
+        "Search for the latest facts first. Do not present unproven claims as true or accuse anyone without proof.";
+    }
     return "Write a " + settings.len + "-second Instagram Reel script for my account VARTA VANA. " +
       "Language: " + settings.lang + ". Style: " + settings.style + ". " +
       "Topic: \"" + title + "\"" + (source ? " (reported by " + source + ")" : "") + ". " +
@@ -637,6 +674,63 @@
     }).then(function(){ setBusy(false); });
   }
 
+  /* ---------- Trending ---------- */
+  function wordsOf(t){
+    var o = {};
+    splitTitle(t).title.toLowerCase().split(/[^a-z0-9]+/).forEach(function(w){ if (w.length > 3) o[w] = 1; });
+    return o;
+  }
+  function rank(items){
+    var sets = items.map(function(i){ return wordsOf(i.title); });
+    return items.map(function(it, n){
+      var pubs = {};
+      items.forEach(function(other, m){
+        var shared = Object.keys(sets[n]).filter(function(w){ return sets[m][w]; }).length;
+        if (m === n || shared >= 3) pubs[splitTitle(other.title).source] = 1;
+      });
+      var count = Object.keys(pubs).length;
+      var hours = it.ts ? (Date.now() - it.ts) / 3600000 : 72;
+      var fires = 1 + Math.min(2, count - 1) + (hours < 6 ? 2 : hours < 24 ? 1 : 0);
+      return { it: it, count: count, fires: fires };
+    }).sort(function(a, b){ return b.fires - a.fires || b.count - a.count || (b.it.ts || 0) - (a.it.ts || 0); });
+  }
+  function loadTrending(){
+    var keys = ["ap", "india", "geo", "tech"];
+    Promise.all(keys.map(function(k){
+      return getNews(k).then(function(res){ return rank(res.items.filter(function(i){ return i.title && i.link; }))[0]; })
+        .catch(function(){ return null; });
+    })).then(function(tops){
+      var host = $("trend"), found = [];
+      tops.forEach(function(t, n){ if (t) found.push({ k: keys[n], t: t }); });
+      if (!found.length){ host.textContent = "Couldn't load trending stories."; return; }
+      found.sort(function(a, b){ return b.t.fires - a.t.fires; });
+      host.textContent = "";
+      found.forEach(function(x){
+        var p = splitTitle(x.t.it.title);
+        var card = el("article", "tcard"); card.style.setProperty("--dot", CATS[x.k].dot);
+        card.appendChild(el("div", null, new Array(x.t.fires + 1).join("🔥")));
+        card.appendChild(el("small", null, CATS[x.k].label));
+        var a = el("a", null, p.title); a.href = x.t.it.link; a.target = "_blank"; a.rel = "noopener noreferrer";
+        card.appendChild(a);
+        card.appendChild(el("small", null, [p.source, timeAgo(x.t.it.ts)].filter(Boolean).join(", ")));
+        var b = el("button", "btn", "Copy Claude prompt"); b.type = "button";
+        b.addEventListener("click", function(){ copyText(claudePrompt(p.title, p.source, x.k)); });
+        card.appendChild(b);
+        host.appendChild(card);
+      });
+    });
+  }
+
+  /* ---------- Posting schedule ---------- */
+  var SCHEDULE = [["Mon","🌍 Geopolitics","8:00 PM"],["Tue","🤖 Tech and AI","7:00 PM"],["Wed","🔥 Breaking topic of the day","7:00 PM"],
+    ["Thu","📊 Poll or Q&A story (no Reel)","8:00 PM"],["Fri","🏛️ India politics","7:00 PM"],["Sat","🌴 Andhra politics","12:30 PM"],["Sun","🕵️ Conspiracy or fact?","7:00 PM"]];
+  var today = new Date().toLocaleDateString("en-US", { timeZone: "Asia/Kolkata", weekday: "short" });
+  SCHEDULE.forEach(function(r){
+    var li = el("li", r[0] === today ? "today" : null);
+    r.forEach(function(v){ li.appendChild(el("span", null, v)); });
+    $("sched").appendChild(li);
+  });
+
   /* ---------- Tabs ---------- */
   Object.keys(CATS).forEach(function(k){
     var b = el("button", "tab"); b.type = "button";
@@ -650,6 +744,7 @@
       Array.prototype.forEach.call(tabsEl.querySelectorAll(".tab"), function(x){
         x.setAttribute("aria-pressed", x.dataset.cat === k ? "true" : "false");
       });
+      $("factNote").hidden = k !== "fact";
       load(k);
     });
     tabsEl.appendChild(b);
@@ -657,11 +752,12 @@
 
   refreshBtn = el("button", "refresh"); refreshBtn.type = "button";
   refreshBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Refresh</span>';
-  refreshBtn.addEventListener("click", function(){ if (!busy) load(current); });
+  refreshBtn.addEventListener("click", function(){ if (!busy){ load(current); loadTrending(); } });
   $("refreshSlot").appendChild(refreshBtn);
 
   load(current);
-  setInterval(function(){ if (!busy) load(current, { quiet: true }); }, REFRESH_MS);
+  loadTrending();
+  setInterval(function(){ loadTrending(); if (!busy) load(current, { quiet: true }); }, REFRESH_MS);
 })();
 </script>
 </body>
