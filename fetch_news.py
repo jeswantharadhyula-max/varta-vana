@@ -16,6 +16,7 @@ CATS = {
     "india": "India politics",
     "geo": "geopolitics",
     "tech": "AI technology",
+    "fact": "fact check viral claim India",
 }
 OUT = "news.json"
 LIMIT = 15

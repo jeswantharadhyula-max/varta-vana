@@ -17,6 +17,7 @@ CATS = {
     "india": "India politics",
     "geo": "geopolitics",
     "tech": "AI technology",
+    "fact": "fact check viral claim India",
 }
 LIMIT = 15
 
